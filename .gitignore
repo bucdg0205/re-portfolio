@@ -14,3 +14,4 @@ injected_log.txt
 *.dll
 *.exp
 *.lib
+hook_log.txt

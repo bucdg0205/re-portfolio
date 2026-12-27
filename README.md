@@ -18,6 +18,7 @@ manipulação de memória de processo.
 | Análise estática | Leitura de assembly e decompilação (Ghidra); recuperação de offsets e lógica |
 | Deofuscação | Inversão de esquemas de validação (XOR fixo e por índice) em crackmes |
 | Injeção de DLL | `CreateRemoteThread` + `LoadLibraryA`: código próprio rodando dentro do alvo |
+| Hooking | IAT hook: interceptar função importada trocando ponteiro na tabela de imports |
 
 ## Estrutura
 
@@ -33,6 +34,11 @@ manipulação de memória de processo.
   `CreateRemoteThread` → `LoadLibraryA`).
 - `payload.c` — DLL de carga que prova execução dentro do alvo.
 - `target3.c` — alvo de treino. Detalhes em [`inject/README.md`](inject/README.md).
+
+### `hook/` — interceptação de função (IAT hook)
+- `hookdll.c` — DLL que, injetada no alvo, troca o ponteiro de `Sleep` no IAT por
+  um hook próprio que loga e repassa à original.
+- `target4.c` — alvo de treino. Detalhes em [`hook/README.md`](hook/README.md).
 
 ### `writeups/` — análises
 - `crackme01..03.md` — três crackmes, três técnicas (strings, XOR fixo, XOR por índice).

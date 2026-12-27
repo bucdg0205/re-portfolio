@@ -1,29 +1,52 @@
 # Reverse Engineering — portfólio
 
-Estudos e ferramentas de engenharia reversa em Windows x64 (MSVC, Ghidra, C/C++).
-Foco em análise de binário, structs, pointer chains e leitura de memória de processo.
+Estudos e ferramentas de **engenharia reversa em Windows x64**, em C/C++, usando
+MSVC e Ghidra. Foco em análise de binário, structs, pointer chains, leitura e
+manipulação de memória de processo.
 
-## Conteúdo
+> Material educacional. Todas as ferramentas são usadas com **alvos de treino
+> próprios**, que acompanham o repositório, no próprio computador.
 
-### `memreader/` — leitor de memória externo
-Ferramenta em C++ que lê e escreve um valor na memória de outro processo seguindo
-uma pointer chain (`base + RVA → +offset → +offset → valor`), acompanhada de um
-programa-alvo de treino próprio. Demonstra `OpenProcess`, `ReadProcessMemory`,
-descoberta de base de módulo com ASLR e validação nas fronteiras.
-Ver `memreader/README.md`.
+## Técnicas demonstradas
 
-### `writeups/` — resolução de crackmes
-Write-ups de três crackmes, cada um cobrindo uma técnica:
-- `crackme01.md` — senha em texto claro (strings + xref).
-- `crackme02.md` — senha ofuscada com XOR fixo (ler lógica e inverter).
-- `crackme03.md` — XOR variável por posição (inverter transformação por índice).
+| Área | O que o código mostra |
+|------|-----------------------|
+| Leitura de memória | Resolução de pointer chain (`base + RVA → +offset → valor`) com `ReadProcessMemory` |
+| Escrita de memória | `WriteProcessMemory`, "freeze" por reescrita contínua |
+| Patch de instrução | Localização por assinatura de bytes (AOB) + `NOP` via `VirtualProtectEx` |
+| Scanning | Busca de valor estilo Cheat Engine (first scan / next scan) com `VirtualQueryEx` |
+| Análise estática | Leitura de assembly e decompilação (Ghidra); recuperação de offsets e lógica |
+| Deofuscação | Inversão de esquemas de validação (XOR fixo e por índice) em crackmes |
+
+## Estrutura
+
+### `memreader/` — toolkit de memória
+- `reader.cpp` — ler / escrever / freeze de um valor via pointer chain.
+- `patcher.cpp` — patch de instrução por assinatura (AOB → NOP).
+- `scanner.cpp` — localizador de valor (scan / next scan).
+- `target.c`, `target2.c` — alvos de treino próprios.
+- Detalhes e uso em [`memreader/README.md`](memreader/README.md).
+
+### `writeups/` — análises
+- `crackme01..03.md` — três crackmes, três técnicas (strings, XOR fixo, XOR por índice).
+- `godmode-tecnicas.md` — freeze (dado) vs patch (código).
+- `scanner-busca-dinamica.md` — busca de valor sem conhecer offset.
 
 ### `crackmes/` — fontes analisados
-Código-fonte dos crackmes usados nos write-ups, para referência.
 
 ## Ambiente
 Windows 11 x64 · MSVC (VS 2022 Build Tools) · Ghidra 12.2 · C++20
 
-## Nota
-Material educacional. As ferramentas são usadas com alvos de treino próprios,
-no próprio computador.
+## Build
+Em um Developer Prompt (ou após `vcvars64.bat`):
+```
+cd memreader
+cl /nologo /Zi /Fetarget.exe  target.c
+cl /nologo /Zi /Fetarget2.exe target2.c
+cl /nologo /EHsc /W4 reader.cpp
+cl /nologo /EHsc /W4 patcher.cpp
+cl /nologo /EHsc /W4 scanner.cpp
+```
+
+## Licença
+MIT — ver [LICENSE](LICENSE).

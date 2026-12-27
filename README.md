@@ -18,7 +18,8 @@ manipulação de memória de processo.
 | Análise estática | Leitura de assembly e decompilação (Ghidra); recuperação de offsets e lógica |
 | Deofuscação | Inversão de esquemas de validação (XOR fixo e por índice) em crackmes |
 | Injeção de DLL | `CreateRemoteThread` + `LoadLibraryA`: código próprio rodando dentro do alvo |
-| Hooking | IAT hook: interceptar função importada trocando ponteiro na tabela de imports |
+| Hooking (IAT) | Interceptar função importada trocando ponteiro na tabela de imports |
+| Hooking (inline) | Trampoline hook: desviar qualquer função e manter a original chamável |
 | Matemática de ESP | world-to-screen (view-projection → pixel), função pura testada |
 
 ## Estrutura
@@ -40,6 +41,10 @@ manipulação de memória de processo.
 - `hookdll.c` — DLL que, injetada no alvo, troca o ponteiro de `Sleep` no IAT por
   um hook próprio que loga e repassa à original.
 - `target4.c` — alvo de treino. Detalhes em [`hook/README.md`](hook/README.md).
+
+### `inlinehook/` — inline/trampoline hook
+- `inlinehook.c` — patch `jmp` no início da função + trampolim (bytes roubados +
+  jmp absoluto de volta) para manter a original chamável. Alvo próprio, testado.
 
 ### `w2s/` — world-to-screen (núcleo do ESP)
 - `w2s.h` — função pura `WorldToScreen` (view-projection → pixel), convenção declarada.

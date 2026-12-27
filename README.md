@@ -25,6 +25,7 @@ manipulação de memória de processo.
 | Formato PE | inspetor de PE (seções, imports, exports), RVA→offset, vs dumpbin |
 | Hooking (VMT) | trocar ponteiro na vtable; hook de `Present` D3D11 comprovado |
 | ESP (D3D11) | hook de Present + geometria do box (w2s); desenho não verificado no jogo |
+| Render ESP (D3D11) | desenhar o box em D3D11 e comprovar nos pixels (readback + imagem) |
 
 ## Estrutura
 
@@ -58,6 +59,11 @@ manipulação de memória de processo.
 - `present_hook.cpp` — VMT hook em `IDXGISwapChain::Present` (índice 8), comprovado em
   device D3D11 real. `esp_box.h`/`test_esp_box.c` — geometria do box (reusa `w2s`), testada.
   Desenho na tela não verificado. Detalhes em [`esp/README.md`](esp/README.md).
+
+### `esp_render/` — desenhar o box em D3D11 (com prova visual)
+- `esp_render.cpp` — renderiza o box offscreen, lê os pixels de volta e salva a imagem
+  (`esp_frame.png`). 239 pixels de contorno, 4 bordas conferidas. Detalhes em
+  [`esp_render/README.md`](esp_render/README.md).
 
 ### `aobscan/` — pattern scan (AOB) com wildcards
 - `aobscan.h` — motor puro (`aob_parse`/`aob_scan`/`aob_find`), `test_aob.c` (9 testes),

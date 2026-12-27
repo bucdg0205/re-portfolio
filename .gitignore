@@ -15,3 +15,4 @@ injected_log.txt
 *.exp
 *.lib
 hook_log.txt
+*.bmp

@@ -21,6 +21,8 @@ manipulação de memória de processo.
 | Hooking (IAT) | Interceptar função importada trocando ponteiro na tabela de imports |
 | Hooking (inline) | Trampoline hook: desviar qualquer função e manter a original chamável |
 | Matemática de ESP | world-to-screen (view-projection → pixel), função pura testada |
+| Pattern scan (AOB) | busca por assinatura de bytes com wildcards, motor + testes |
+| Formato PE | inspetor de PE (seções, imports, exports), RVA→offset, vs dumpbin |
 
 ## Estrutura
 
@@ -45,6 +47,14 @@ manipulação de memória de processo.
 ### `inlinehook/` — inline/trampoline hook
 - `inlinehook.c` — patch `jmp` no início da função + trampolim (bytes roubados +
   jmp absoluto de volta) para manter a original chamável. Alvo próprio, testado.
+
+### `aobscan/` — pattern scan (AOB) com wildcards
+- `aobscan.h` — motor puro (`aob_parse`/`aob_scan`/`aob_find`), `test_aob.c` (9 testes),
+  `aobscan.c` — CLI para escanear arquivo. Detalhes em [`aobscan/README.md`](aobscan/README.md).
+
+### `peinfo/` — inspetor de arquivo PE
+- `peinfo.c` — cabeçalhos, seções, imports e exports; tradução RVA→offset; verificado
+  contra `dumpbin`. Detalhes em [`peinfo/README.md`](peinfo/README.md).
 
 ### `w2s/` — world-to-screen (núcleo do ESP)
 - `w2s.h` — função pura `WorldToScreen` (view-projection → pixel), convenção declarada.

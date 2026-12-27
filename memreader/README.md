@@ -17,20 +17,39 @@ de, nem interage com, software de terceiros.
 - `target.c` — alvo de treino. Mantém um `Jogador` na memória pela cadeia
   `g_jogo (global) → (+0x08) jogador → (+0x10) vida`, fica vivo e muda a vida a
   cada segundo. Imprime seus próprios endereços apenas para conferência.
-- `reader.cpp` — o leitor/escritor externo.
+- `reader.cpp` — o leitor/escritor externo (read, set, freeze).
+- `target2.c` — segundo alvo, com uma função de dano explícita que decrementa a
+  vida a cada ciclo, usado para demonstrar patch de instrução.
+- `patcher.cpp` — localiza, por assinatura de bytes (AOB), a instrução `dec eax`
+  da função de dano na memória do alvo e a substitui por `NOP NOP`, congelando a
+  vida sem reescrever o valor. Usa `VirtualProtectEx` + `WriteProcessMemory` +
+  `FlushInstructionCache`.
+
+## Duas técnicas de "congelar" um valor
+- **Escrita contínua (`reader.exe <pid> freeze <v>`):** reescreve o valor a cada
+  ciclo. Simples; disputa com o loop do jogo a cada frame.
+- **Patch de instrução (`patcher.exe <pid>`):** neutraliza a instrução que altera
+  o valor. Mais estável; baseado em assinatura (AOB), então independe de endereço
+  fixo e tende a sobreviver a mudanças de layout entre builds.
 
 ## Build (MSVC x64, Windows)
 ```
-cl /nologo /Zi /Fetarget.exe target.c
+cl /nologo /Zi /Fetarget.exe  target.c
+cl /nologo /Zi /Fetarget2.exe target2.c
 cl /nologo /EHsc /W4 reader.cpp
+cl /nologo /EHsc /W4 patcher.cpp
 ```
 
 ## Uso
 ```
-target.exe                 # inicie o alvo; anote o PID que ele imprime
-reader.exe <pid>           # lê a vida ao vivo
-reader.exe <pid> set 999   # escreve 999 na vida (demonstração)
-reader.exe                 # sem PID: procura "target.exe" automaticamente
+target.exe                  # inicie o alvo; anote o PID que ele imprime
+reader.exe <pid>            # lê a vida ao vivo
+reader.exe <pid> set 999    # escreve 999 na vida (uma vez)
+reader.exe <pid> freeze 999 # reescreve 999 continuamente
+reader.exe                  # sem PID: procura "target.exe" automaticamente
+
+target2.exe                 # inicie o segundo alvo (vida cai sozinha)
+patcher.exe <pid>           # patch da instrução de dano -> vida congela
 ```
 
 ## Config de offsets (importante)

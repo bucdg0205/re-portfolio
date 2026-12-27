@@ -23,6 +23,8 @@ manipulação de memória de processo.
 | Matemática de ESP | world-to-screen (view-projection → pixel), função pura testada |
 | Pattern scan (AOB) | busca por assinatura de bytes com wildcards, motor + testes |
 | Formato PE | inspetor de PE (seções, imports, exports), RVA→offset, vs dumpbin |
+| Hooking (VMT) | trocar ponteiro na vtable; hook de `Present` D3D11 comprovado |
+| ESP (D3D11) | hook de Present + geometria do box (w2s); desenho não verificado no jogo |
 
 ## Estrutura
 
@@ -47,6 +49,15 @@ manipulação de memória de processo.
 ### `inlinehook/` — inline/trampoline hook
 - `inlinehook.c` — patch `jmp` no início da função + trampolim (bytes roubados +
   jmp absoluto de volta) para manter a original chamável. Alvo próprio, testado.
+
+### `vmthook/` — VMT hook (vtable)
+- `vmthook.cpp` — troca entrada da vtable de um objeto próprio; comprova desvio e
+  restauração. Técnica usada para hookar `Present`. Detalhes em [`vmthook/README.md`](vmthook/README.md).
+
+### `esp/` — hook de Present (D3D11) + geometria de ESP
+- `present_hook.cpp` — VMT hook em `IDXGISwapChain::Present` (índice 8), comprovado em
+  device D3D11 real. `esp_box.h`/`test_esp_box.c` — geometria do box (reusa `w2s`), testada.
+  Desenho na tela não verificado. Detalhes em [`esp/README.md`](esp/README.md).
 
 ### `aobscan/` — pattern scan (AOB) com wildcards
 - `aobscan.h` — motor puro (`aob_parse`/`aob_scan`/`aob_find`), `test_aob.c` (9 testes),

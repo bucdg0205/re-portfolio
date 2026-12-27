@@ -9,3 +9,4 @@
 .vs/
 *.user
 Thumbs.db
+scan_state.txt

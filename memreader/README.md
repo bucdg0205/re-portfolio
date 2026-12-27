@@ -24,6 +24,9 @@ de, nem interage com, software de terceiros.
   da função de dano na memória do alvo e a substitui por `NOP NOP`, congelando a
   vida sem reescrever o valor. Usa `VirtualProtectEx` + `WriteProcessMemory` +
   `FlushInstructionCache`.
+- `scanner.cpp` — localizador de valor estilo Cheat Engine: varre a memória
+  (`VirtualQueryEx` + `ReadProcessMemory`) e refina por next-scan até convergir no
+  endereço de um valor, sem conhecer offset. Modos: `scan`, `next`, `list`.
 
 ## Duas técnicas de "congelar" um valor
 - **Escrita contínua (`reader.exe <pid> freeze <v>`):** reescreve o valor a cada
@@ -38,6 +41,7 @@ cl /nologo /Zi /Fetarget.exe  target.c
 cl /nologo /Zi /Fetarget2.exe target2.c
 cl /nologo /EHsc /W4 reader.cpp
 cl /nologo /EHsc /W4 patcher.cpp
+cl /nologo /EHsc /W4 scanner.cpp
 ```
 
 ## Uso
@@ -50,6 +54,9 @@ reader.exe                  # sem PID: procura "target.exe" automaticamente
 
 target2.exe                 # inicie o segundo alvo (vida cai sozinha)
 patcher.exe <pid>           # patch da instrução de dano -> vida congela
+
+scanner.exe <pid> scan 100  # acha candidatos com valor 100
+scanner.exe <pid> next 99   # refina conforme o valor muda (ache o endereço)
 ```
 
 ## Config de offsets (importante)

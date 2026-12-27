@@ -19,6 +19,7 @@ manipulação de memória de processo.
 | Deofuscação | Inversão de esquemas de validação (XOR fixo e por índice) em crackmes |
 | Injeção de DLL | `CreateRemoteThread` + `LoadLibraryA`: código próprio rodando dentro do alvo |
 | Hooking | IAT hook: interceptar função importada trocando ponteiro na tabela de imports |
+| Matemática de ESP | world-to-screen (view-projection → pixel), função pura testada |
 
 ## Estrutura
 
@@ -39,6 +40,11 @@ manipulação de memória de processo.
 - `hookdll.c` — DLL que, injetada no alvo, troca o ponteiro de `Sleep` no IAT por
   um hook próprio que loga e repassa à original.
 - `target4.c` — alvo de treino. Detalhes em [`hook/README.md`](hook/README.md).
+
+### `w2s/` — world-to-screen (núcleo do ESP)
+- `w2s.h` — função pura `WorldToScreen` (view-projection → pixel), convenção declarada.
+- `test_w2s.c` — teste isolado com saídas calculadas à mão (6 casos, todos passam).
+  Detalhes em [`w2s/README.md`](w2s/README.md).
 
 ### `writeups/` — análises
 - `crackme01..03.md` — três crackmes, três técnicas (strings, XOR fixo, XOR por índice).

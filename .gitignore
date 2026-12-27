@@ -1,0 +1,11 @@
+# build artifacts
+*.exe
+*.obj
+*.ilk
+*.pdb
+*.lib
+*.exp
+# editor/OS
+.vs/
+*.user
+Thumbs.db

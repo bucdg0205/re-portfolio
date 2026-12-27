@@ -10,3 +10,7 @@
 *.user
 Thumbs.db
 scan_state.txt
+injected_log.txt
+*.dll
+*.exp
+*.lib

@@ -17,6 +17,7 @@ manipulação de memória de processo.
 | Scanning | Busca de valor estilo Cheat Engine (first scan / next scan) com `VirtualQueryEx` |
 | Análise estática | Leitura de assembly e decompilação (Ghidra); recuperação de offsets e lógica |
 | Deofuscação | Inversão de esquemas de validação (XOR fixo e por índice) em crackmes |
+| Injeção de DLL | `CreateRemoteThread` + `LoadLibraryA`: código próprio rodando dentro do alvo |
 
 ## Estrutura
 
@@ -26,6 +27,12 @@ manipulação de memória de processo.
 - `scanner.cpp` — localizador de valor (scan / next scan).
 - `target.c`, `target2.c` — alvos de treino próprios.
 - Detalhes e uso em [`memreader/README.md`](memreader/README.md).
+
+### `inject/` — injeção de DLL
+- `injector.c` — injetor clássico (`VirtualAllocEx` + `WriteProcessMemory` +
+  `CreateRemoteThread` → `LoadLibraryA`).
+- `payload.c` — DLL de carga que prova execução dentro do alvo.
+- `target3.c` — alvo de treino. Detalhes em [`inject/README.md`](inject/README.md).
 
 ### `writeups/` — análises
 - `crackme01..03.md` — três crackmes, três técnicas (strings, XOR fixo, XOR por índice).
